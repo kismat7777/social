@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shiksha Sathi | View-Only Notes Portal</title>
+  <style>
+    :root {
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --red-soft: #fef2f2;
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --yellow-soft: #fef9c3;
+      --bg: #fffdf5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #fde68a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      color: #fff;
+      padding: 18px 24px;
+      border-bottom: 4px solid var(--yellow);
+      box-shadow: 0 4px 12px rgba(153, 27, 27, 0.2);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px; height: 46px;
+      background: var(--yellow);
+      color: var(--red-dark);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .brand h1 { font-size: 1.4rem; font-weight: 700; }
+    .brand p { font-size: 0.85rem; color: #fef08a; }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .toolbar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 6px rgba(234, 179, 8, 0.1);
+    }
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+    .crumb {
+      color: var(--red);
+      cursor: pointer;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    .crumb:hover { background: var(--yellow-soft); }
+    .crumb.active { color: var(--text); cursor: default; background: none; }
+    .sep { color: var(--muted); }
+
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .search-box {
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 210px;
+      background: #fff;
+    }
+    .search-box:focus { border-color: var(--red); }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+    .btn-yellow { background: var(--yellow); color: #713f12; }
+    .btn-yellow:hover { background: var(--yellow-dark); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-light { background: var(--red-soft); color: var(--red-dark); border: 1px solid #fecaca; }
+    .btn-light:hover { background: #fee2e2; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--red-dark);
+      margin: 18px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(220, 38, 38, 0.12);
+      border-color: var(--red);
+    }
+    .icon-badge {
+      width: 64px; height: 64px;
+      border-radius: 16px;
+      display: grid; place-items: center;
+      font-size: 32px;
+      border: 2px solid #fde047;
+    }
+    .card-title { font-weight: 700; font-size: 1.05rem; word-break: break-word; color: #111827; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .file-card {
+      cursor: default;
+      align-items: stretch;
+      text-align: left;
+      padding: 16px;
+    }
+    .file-top { display: flex; align-items: center; gap: 12px; }
+    .file-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 26px;
+      background: var(--yellow-soft);
+      border: 1.5px solid var(--border);
+    }
+    .file-actions {
+      display: flex;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #fef3c7;
+    }
+    .file-actions .btn { width: 100%; justify-content: center; }
+
+    .status-box {
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 2px dashed var(--border);
+      color: var(--muted);
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 4px solid var(--yellow-soft);
+      border-top-color: var(--red);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* View-Only Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(69, 10, 10, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      user-select: none;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%; max-width: 960px; height: 88vh;
+      border-radius: 14px;
+      border: 2px solid var(--yellow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--red-soft);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .modal-head h3 { font-size: 1rem; color: var(--red-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .viewonly-badge {
+      background: var(--yellow);
+      color: #713f12;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .frame-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #1f2937;
+    }
+    .frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+    /* Blocks Drive's top-right pop-out button inside the preview frame */
+    .popout-blocker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68px;
+      height: 58px;
+      z-index: 10;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <div>
+        <h1>Shiksha Sathi</h1>
+        <p>Class 6 – 10 Digital Notes Library (View Only)</p>
+      </div>
+    </div>
+    <button class="btn btn-yellow" onclick="loadCurrent()">🔄 Refresh</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <div class="controls">
+      <button class="btn btn-light" id="backBtn" onclick="goBack()" style="display:none;">⬅️ Back</button>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search..." oninput="renderItems()" />
+    </div>
+  </div>
+
+  <div id="contentArea"></div>
+</div>
+
+<!-- View-Only Preview Modal -->
+<div class="modal-backdrop" id="previewModal" oncontextmenu="return false;" onclick="if(event.target===this) closePreview()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <h3 id="modalTitle">Preview</h3>
+        <span class="viewonly-badge">🔒 View Only</span>
+      </div>
+      <button class="btn btn-yellow" onclick="closePreview()">✖️ Close</button>
+    </div>
+    <div class="frame-wrap">
+      <div class="popout-blocker" title="View Only Mode"></div>
+      <iframe id="previewFrame" src=""></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-04FSW6uJgAz3vfdg4x6YAchv5Zan8-yOkvlpaKxCmnnA79WigxfBmsMQXTkRRTgk-A/exec";
+
+  const state = {
+    className: "",
+    subjectName: "",
+    unitName: "",
+    chapterName: "",
+    level: "classes",
+    folders: [],
+    files: []
+  };
+
+  const SUBJECT_ICONS = {
+    "Maths":   { icon: "📐", bg: "#fef9c3" },
+    "Science": { icon: "🔬", bg: "#fee2e2" },
+    "English": { icon: "📖", bg: "#fef08a" },
+    "Social":  { icon: "🌍", bg: "#ffedd5" },
+    "Nepali":  { icon: "🇳🇵", bg: "#fecaca" }
+  };
+
+  const CLASS_COLORS = ["#fee2e2", "#fef9c3", "#ffedd5", "#fecaca", "#fef08a"];
+
+  window.onload = () => loadCurrent();
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closePreview();
+  });
+
+  async function loadCurrent() {
+    renderBreadcrumbs();
+    document.getElementById("backBtn").style.display =
+      (state.className || state.subjectName || state.unitName || state.chapterName) ? "inline-flex" : "none";
+
+    const area = document.getElementById("contentArea");
+    area.innerHTML = `<div class="status-box"><div class="spinner"></div><p>Loading notes...</p></div>`;
+
+    try {
+      const qs = new URLSearchParams();
+      if (state.className) qs.set("className", state.className);
+      if (state.subjectName) qs.set("subjectName", state.subjectName);
+      if (state.unitName) qs.set("unitName", state.unitName);
+      if (state.chapterName) qs.set("chapterName", state.chapterName);
+
+      const res = await fetch(`${SCRIPT_URL}?${qs.toString()}`);
+      const data = await res.json();
+
+      if (!data.success) {
+        area.innerHTML = `<div class="status-box">❌ ${escapeHtml(data.error || "Something went wrong.")}</div>`;
+        return;
+      }
+
+      state.level = data.level;
+      state.folders = data.folders || [];
+      state.files = data.files || [];
+      document.getElementById("searchInput").value = "";
+      renderItems();
+    } catch (err) {
+      area.innerHTML = `<div class="status-box">❌ Unable to connect to the server. Please try again later.</div>`;
+    }
+  }
+
+  function renderBreadcrumbs() {
+    const bc = document.getElementById("breadcrumbs");
+    const parts = [{ label: "🏠 Home", cls: "", sub: "", unit: "", ch: "" }];
+    if (state.className) parts.push({ label: state.className, cls: state.className, sub: "", unit: "", ch: "" });
+    if (state.subjectName) parts.push({ label: state.subjectName, cls: state.className, sub: state.subjectName, unit: "", ch: "" });
+    if (state.unitName) parts.push({ label: state.unitName, cls: state.className, sub: state.subjectName, unit: state.unitName, ch: "" });
+    if (state.chapterName) parts.push({ label: state.chapterName, cls: state.className, sub: state.subjectName, unit: state.unitName, ch: state.chapterName });
+
+    bc.innerHTML = parts.map((p, idx) => {
+      const isLast = idx === parts.length - 1;
+      return `
+        <span class="crumb ${isLast ? 'active' : ''}"
+          onclick="${isLast ? '' : `navigateTo('${escapeAttr(p.cls)}','${escapeAttr(p.sub)}','${escapeAttr(p.unit)}','${escapeAttr(p.ch)}')`}">
+          ${escapeHtml(p.label)}
+        </span>
+        ${!isLast ? '<span class="sep">/</span>' : ''}
+      `;
+    }).join("");
+  }
+
+  function navigateTo(cls, sub, unit, ch) {
+    state.className = cls;
+    state.subjectName = sub;
+    state.unitName = unit;
+    state.chapterName = ch;
+    loadCurrent();
+  }
+
+  function goBack() {
+    if (state.chapterName) state.chapterName = "";
+    else if (state.unitName) state.unitName = "";
+    else if (state.subjectName) state.subjectName = "";
+    else if (state.className) state.className = "";
+    loadCurrent();
+  }
+
+  function renderItems() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const folders = state.folders.filter(f => f.name.toLowerCase().includes(query));
+    const files = state.files.filter(f => f.name.toLowerCase().includes(query));
+    const area = document.getElementById("contentArea");
+
+    if (folders.length === 0 && files.length === 0) {
+      area.innerHTML = `<div class="status-box">📭 No notes or folders available here yet.</div>`;
+      return;
+    }
+
+    let html = "";
+
+    // Render Folders (Classes, Subjects, Units, or Optional Chapters)
+    if (folders.length > 0) {
+      if (state.level === "unit_contents" && files.length > 0) {
+        html += `<div class="section-title">📂 Chapters</div>`;
+      }
+      html += `<div class="grid">` + folders.map((item, i) => {
+        let icon = "📁", bg = "#fef9c3", subText = "Open folder", clickHandler = "";
+
+        if (state.level === "classes") {
+          icon = "🎓";
+          bg = CLASS_COLORS[i % CLASS_COLORS.length];
+          subText = "Browse subjects";
+          clickHandler = `navigateTo('${escapeAttr(item.name)}','','','')`;
+        } else if (state.level === "subjects") {
+          const meta = SUBJECT_ICONS[item.name] || { icon: "📘", bg: "#fef9c3" };
+          icon = meta.icon;
+          bg = meta.bg;
+          subText = "Browse units";
+          clickHandler = `navigateTo('${escapeAttr(state.className)}','${escapeAttr(item.name)}','','')`;
+        } else if (state.level === "units") {
+          icon = "📑";
+          bg = "#fee2e2";
+          subText = "Open unit";
+          clickHandler = `navigateTo('${escapeAttr(state.className)}','${escapeAttr(state.subjectName)}','${escapeAttr(item.name)}','')`;
+        } else if (state.level === "unit_contents") {
+          icon = "📂";
+          bg = "#fef08a";
+          subText = "View chapter notes";
+          clickHandler = `navigateTo('${escapeAttr(state.className)}','${escapeAttr(state.subjectName)}','${escapeAttr(state.unitName)}','${escapeAttr(item.name)}')`;
+        }
+
+        return `
+          <div class="card" onclick="${clickHandler}">
+            <div class="icon-badge" style="background:${bg}">${icon}</div>
+            <div class="card-title">${escapeHtml(item.name)}</div>
+            <div class="card-sub">${subText}</div>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    // Render View-Only Files (Inside Unit directly OR inside Chapter)
+    if (files.length > 0) {
+      if (folders.length > 0) {
+        html += `<div class="section-title">📄 Notes (View Only)</div>`;
+      }
+      html += `<div class="grid">` + files.map(file => {
+        const icon = getFileIcon(file.mimeType, file.name);
+        return `
+          <div class="card file-card">
+            <div class="file-top">
+              <div class="file-icon">${icon}</div>
+              <div style="min-width:0; flex:1;">
+                <div class="card-title" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+                <div class="card-sub">${formatSize(file.size)} • ${new Date(file.updatedAt).toLocaleDateString()}</div>
+              </div>
+            </div>
+            <div class="file-actions">
+              <button class="btn btn-red" onclick="openPreview('${escapeAttr(file.name)}', '${escapeAttr(file.previewUrl)}')">👁️ View Note (Read Only)</button>
+            </div>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    area.innerHTML = html;
+  }
+
+  function getFileIcon(mime, name) {
+    const n = name.toLowerCase();
+    if (mime.includes("pdf") || n.endsWith(".pdf")) return "📕";
+    if (mime.includes("image") || /\.(png|jpg|jpeg|gif|webp)$/.test(n)) return "🖼️";
+    if (mime.includes("word") || /\.(doc|docx)$/.test(n)) return "📝";
+    if (mime.includes("presentation") || /\.(ppt|pptx)$/.test(n)) return "📊";
+    if (mime.includes("spreadsheet") || /\.(xls|xlsx|csv)$/.test(n)) return "📈";
+    if (mime.includes("video")) return "🎬";
+    return "📄";
+  }
+
+  function formatSize(bytes) {
+    if (!bytes) return "0 B";
+    const k = 1024, sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return (bytes / Math.pow(k, i)).toFixed(1) + " " + sizes[i];
+  }
+
+  function openPreview(name, previewUrl) {
+    document.getElementById("modalTitle").textContent = name;
+    document.getElementById("previewFrame").src = previewUrl;
+    document.getElementById("previewModal").classList.add("open");
+  }
+
+  function closePreview() {
+    document.getElementById("previewModal").classList.remove("open");
+    document.getElementById("previewFrame").src = "";
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function escapeAttr(str) {
+    return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+</script>
+</body>
+</html>
