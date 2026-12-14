@@ -115,13 +115,16 @@
       gap: 6px;
       transition: 0.2s;
       text-decoration: none;
+      white-space: nowrap;
     }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 7px; }
     .btn-yellow { background: var(--yellow); color: #713f12; }
     .btn-yellow:hover { background: var(--yellow-dark); }
     .btn-red { background: var(--red); color: #fff; }
     .btn-red:hover { background: var(--red-dark); }
     .btn-light { background: var(--red-soft); color: var(--red-dark); border: 1px solid #fecaca; }
     .btn-light:hover { background: #fee2e2; }
+    .btn-active { background: var(--red-dark); color: #fff; }
 
     .section-title {
       font-size: 0.95rem;
@@ -211,7 +214,7 @@
     /* View-Only Modal */
     .modal-backdrop {
       position: fixed; inset: 0;
-      background: rgba(69, 10, 10, 0.82);
+      background: rgba(69, 10, 10, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -222,40 +225,63 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff;
-      width: 100%; max-width: 960px; height: 88vh;
+      width: 100%; max-width: 980px; height: 90vh; height: 90dvh;
       border-radius: 14px;
       border: 2px solid var(--yellow);
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
     .modal-head {
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--red-soft);
       border-bottom: 2px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .modal-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .modal-head h3 { font-size: 1rem; color: var(--red-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+    .modal-head h3 {
+      font-size: 0.98rem;
+      color: var(--red-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .viewonly-badge {
       background: var(--yellow);
       color: #713f12;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .frame-wrap {
       position: relative;
       flex: 1;
       width: 100%;
-      background: #1f2937;
+      background: #111827;
+      overflow: hidden;
     }
     .frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
     /* Blocks Drive's top-right pop-out button inside the preview frame */
     .popout-blocker {
       position: absolute;
@@ -265,6 +291,123 @@
       height: 58px;
       z-index: 10;
       background: transparent;
+    }
+
+    /* Subtle View-Only Watermark Overlay (touch-through so zoom/scroll works) */
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      place-items: center;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+    .watermark-overlay.hidden {
+      opacity: 0;
+      display: none;
+    }
+    .watermark-item {
+      transform: rotate(-28deg);
+      font-size: clamp(0.85rem, 2.2vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: rgba(220, 38, 38, 0.13);
+      text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Fullscreen & Landscape Modes */
+    .modal-backdrop.fullscreen-mode {
+      padding: 0;
+      background: #000;
+    }
+    .modal-backdrop.fullscreen-mode .modal {
+      width: 100vw;
+      width: 100dvw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+    }
+    .modal-backdrop.fullscreen-mode .modal-head {
+      display: none;
+    }
+
+    /* CSS 90deg Landscape Rotation fallback for phones (iOS or rotation-locked Android) */
+    .modal-backdrop.landscape-rotated .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100vh;
+      width: 100dvh;
+      height: 100vw;
+      height: 100dvw;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+    .modal-backdrop.landscape-rotated .modal-head {
+      display: none;
+    }
+
+    /* Translucent Floating Controls (visible in Fullscreen / Landscape mode) */
+    .floating-controls {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 30;
+      background: rgba(17, 24, 39, 0.58);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 5px 8px;
+      gap: 6px;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .modal-backdrop.fullscreen-mode .floating-controls,
+    .modal-backdrop.landscape-rotated .floating-controls {
+      display: flex;
+    }
+    .float-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .float-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .float-btn-close {
+      background: rgba(220, 38, 38, 0.82);
+      border-color: rgba(254, 202, 202, 0.5);
+    }
+    .float-btn-close:hover { background: var(--red); }
+
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 4px; }
+      .modal { height: 95vh; height: 95dvh; border-radius: 10px; }
+      .modal-head { padding: 8px 10px; }
+      .modal-title-wrap { flex: 1 1 100%; }
+      .modal-actions { width: 100%; justify-content: flex-end; }
+      .search-box { width: 100%; }
+      .controls { width: 100%; }
     }
   </style>
 </head>
@@ -303,11 +446,41 @@
         <h3 id="modalTitle">Preview</h3>
         <span class="viewonly-badge">🔒 View Only</span>
       </div>
-      <button class="btn btn-yellow" onclick="closePreview()">✖️ Close</button>
+      <div class="modal-actions">
+        <button class="btn btn-sm btn-light" id="watermarkToggleBtn" onclick="toggleWatermark()" title="Show/Hide Watermark">💧 Watermark: On</button>
+        <button class="btn btn-sm btn-light" id="landscapeBtn" onclick="toggleLandscape()" title="Rotate Landscape">🔄 Landscape</button>
+        <button class="btn btn-sm btn-light" id="fullscreenBtn" onclick="toggleFullscreen()" title="Fullscreen">⛶ Fullscreen</button>
+        <button class="btn btn-sm btn-yellow" onclick="closePreview()">✖️ Cancel</button>
+      </div>
     </div>
+
     <div class="frame-wrap">
+      <!-- Floating Translucent Watermark-style Controls for Mobile Fullscreen/Landscape -->
+      <div class="floating-controls">
+        <button class="float-btn" id="floatLandscapeBtn" onclick="toggleLandscape()">🔄 Portrait</button>
+        <button class="float-btn" id="floatWatermarkBtn" onclick="toggleWatermark()">💧 WM</button>
+        <button class="float-btn" onclick="exitFullscreenAndLandscape()">⛶ Exit</button>
+        <button class="float-btn float-btn-close" onclick="closePreview()">✖ Cancel</button>
+      </div>
+
+      <!-- Subtle Watermark Overlay -->
+      <div class="watermark-overlay" id="watermarkOverlay">
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+        <div class="watermark-item">Shiksha Sathi • View Only</div>
+      </div>
+
       <div class="popout-blocker" title="View Only Mode"></div>
-      <iframe id="previewFrame" src=""></iframe>
+      <iframe id="previewFrame" src="" allowfullscreen></iframe>
     </div>
   </div>
 </div>
@@ -325,6 +498,13 @@
     files: []
   };
 
+  const viewState = {
+    isFullscreen: false,
+    isLandscape: false,
+    usedNativeLock: false,
+    showWatermark: true
+  };
+
   const SUBJECT_ICONS = {
     "Maths":   { icon: "📐", bg: "#fef9c3" },
     "Science": { icon: "🔬", bg: "#fee2e2" },
@@ -338,8 +518,33 @@
   window.onload = () => loadCurrent();
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePreview();
+    if (e.key === "Escape") {
+      if (viewState.isFullscreen || viewState.isLandscape) {
+        exitFullscreenAndLandscape();
+      } else {
+        closePreview();
+      }
+    }
   });
+
+  // Sync UI if user exits native fullscreen using device Back button or ESC
+  document.addEventListener("fullscreenchange", handleNativeFullscreenExit);
+  document.addEventListener("webkitfullscreenchange", handleNativeFullscreenExit);
+
+  function handleNativeFullscreenExit() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl && (viewState.isFullscreen || viewState.usedNativeLock)) {
+      const modal = document.getElementById("previewModal");
+      if (!modal.classList.contains("landscape-rotated")) {
+        viewState.isFullscreen = false;
+        viewState.isLandscape = false;
+        viewState.usedNativeLock = false;
+        modal.classList.remove("fullscreen-mode", "landscape-rotated");
+        unlockOrientationSafe();
+        updateViewButtons();
+      }
+    }
+  }
 
   async function loadCurrent() {
     renderBreadcrumbs();
@@ -423,7 +628,6 @@
 
     let html = "";
 
-    // Render Folders (Classes, Subjects, Units, or Optional Chapters)
     if (folders.length > 0) {
       if (state.level === "unit_contents" && files.length > 0) {
         html += `<div class="section-title">📂 Chapters</div>`;
@@ -464,7 +668,6 @@
       }).join("") + `</div>`;
     }
 
-    // Render View-Only Files (Inside Unit directly OR inside Chapter)
     if (files.length > 0) {
       if (folders.length > 0) {
         html += `<div class="section-title">📄 Notes (View Only)</div>`;
@@ -513,9 +716,111 @@
     document.getElementById("modalTitle").textContent = name;
     document.getElementById("previewFrame").src = previewUrl;
     document.getElementById("previewModal").classList.add("open");
+    updateViewButtons();
   }
 
-  function closePreview() {
+  async function toggleFullscreen() {
+    const modal = document.getElementById("previewModal");
+    if (!viewState.isFullscreen) {
+      viewState.isFullscreen = true;
+      modal.classList.add("fullscreen-mode");
+      await enterNativeFullscreen(modal);
+    } else {
+      await exitFullscreenAndLandscape();
+    }
+    updateViewButtons();
+  }
+
+  async function toggleLandscape() {
+    const modal = document.getElementById("previewModal");
+
+    if (!viewState.isLandscape) {
+      viewState.isLandscape = true;
+      viewState.isFullscreen = true;
+      modal.classList.add("fullscreen-mode");
+
+      await enterNativeFullscreen(modal);
+
+      let locked = false;
+      if (screen.orientation && screen.orientation.lock) {
+        try {
+          await screen.orientation.lock("landscape");
+          locked = true;
+        } catch (err) {
+          locked = false;
+        }
+      }
+      viewState.usedNativeLock = locked;
+
+      // Fallback: if browser/iPhone doesn't support orientation lock and screen is portrait, rotate via CSS
+      if (!locked && window.innerHeight > window.innerWidth) {
+        modal.classList.add("landscape-rotated");
+      }
+    } else {
+      viewState.isLandscape = false;
+      modal.classList.remove("landscape-rotated");
+      if (viewState.usedNativeLock) {
+        unlockOrientationSafe();
+        viewState.usedNativeLock = false;
+      }
+    }
+    updateViewButtons();
+  }
+
+  async function exitFullscreenAndLandscape() {
+    const modal = document.getElementById("previewModal");
+    viewState.isFullscreen = false;
+    viewState.isLandscape = false;
+    viewState.usedNativeLock = false;
+    modal.classList.remove("fullscreen-mode", "landscape-rotated");
+    unlockOrientationSafe();
+    await exitNativeFullscreen();
+    updateViewButtons();
+  }
+
+  function toggleWatermark() {
+    viewState.showWatermark = !viewState.showWatermark;
+    const wm = document.getElementById("watermarkOverlay");
+    wm.classList.toggle("hidden", !viewState.showWatermark);
+    updateViewButtons();
+  }
+
+  function updateViewButtons() {
+    const wmBtn = document.getElementById("watermarkToggleBtn");
+    const floatWmBtn = document.getElementById("floatWatermarkBtn");
+    const floatLandBtn = document.getElementById("floatLandscapeBtn");
+
+    wmBtn.textContent = viewState.showWatermark ? "💧 Watermark: On" : "💧 Watermark: Off";
+    floatWmBtn.textContent = viewState.showWatermark ? "💧 WM: On" : "💧 WM: Off";
+    floatLandBtn.textContent = viewState.isLandscape ? "📱 Portrait" : "🔄 Landscape";
+  }
+
+  async function enterNativeFullscreen(el) {
+    try {
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+    } catch (err) {
+      // CSS .fullscreen-mode already handles full viewport cleanly
+    }
+  }
+
+  async function exitNativeFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.webkitFullscreenElement) await document.webkitExitFullscreen();
+    } catch (err) {}
+  }
+
+  function unlockOrientationSafe() {
+    try {
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+    } catch (err) {}
+  }
+
+  async function closePreview() {
+    await exitFullscreenAndLandscape();
     document.getElementById("previewModal").classList.remove("open");
     document.getElementById("previewFrame").src = "";
   }
