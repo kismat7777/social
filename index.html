@@ -124,7 +124,6 @@
     .btn-red:hover { background: var(--red-dark); }
     .btn-light { background: var(--red-soft); color: var(--red-dark); border: 1px solid #fecaca; }
     .btn-light:hover { background: #fee2e2; }
-    .btn-active { background: var(--red-dark); color: #fff; }
 
     .section-title {
       font-size: 0.95rem;
@@ -138,7 +137,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 16px;
     }
     .card {
@@ -187,11 +186,13 @@
     }
     .file-actions {
       display: flex;
+      gap: 8px;
       margin-top: 8px;
       padding-top: 10px;
       border-top: 1px solid #fef3c7;
     }
-    .file-actions .btn { width: 100%; justify-content: center; }
+    .file-actions .btn-view { flex: 1; justify-content: center; }
+    .file-actions .btn-share { flex-shrink: 0; justify-content: center; padding: 8px 12px; }
 
     .status-box {
       text-align: center;
@@ -210,6 +211,42 @@
       margin: 0 auto 12px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast Notification for Share Link */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--yellow);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 2000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      max-width: 92vw;
+    }
+    .toast.show {
+      display: flex;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-share-btn {
+      background: var(--yellow);
+      color: #713f12;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
     /* View-Only Modal */
     .modal-backdrop {
@@ -374,6 +411,8 @@
       gap: 6px;
       align-items: center;
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      flex-wrap: wrap;
+      max-width: calc(100% - 80px);
     }
     .modal-backdrop.fullscreen-mode .floating-controls,
     .modal-backdrop.landscape-rotated .floating-controls {
@@ -447,6 +486,7 @@
         <span class="viewonly-badge">🔒 View Only</span>
       </div>
       <div class="modal-actions">
+        <button class="btn btn-sm btn-light" onclick="shareCurrentFile()" title="Share Link">🔗 Share</button>
         <button class="btn btn-sm btn-light" id="watermarkToggleBtn" onclick="toggleWatermark()" title="Show/Hide Watermark">💧 Watermark: On</button>
         <button class="btn btn-sm btn-light" id="landscapeBtn" onclick="toggleLandscape()" title="Rotate Landscape">🔄 Landscape</button>
         <button class="btn btn-sm btn-light" id="fullscreenBtn" onclick="toggleFullscreen()" title="Fullscreen">⛶ Fullscreen</button>
@@ -457,6 +497,7 @@
     <div class="frame-wrap">
       <!-- Floating Translucent Watermark-style Controls for Mobile Fullscreen/Landscape -->
       <div class="floating-controls">
+        <button class="float-btn" onclick="shareCurrentFile()">🔗 Share</button>
         <button class="float-btn" id="floatLandscapeBtn" onclick="toggleLandscape()">🔄 Portrait</button>
         <button class="float-btn" id="floatWatermarkBtn" onclick="toggleWatermark()">💧 WM</button>
         <button class="float-btn" onclick="exitFullscreenAndLandscape()">⛶ Exit</button>
@@ -485,6 +526,12 @@
   </div>
 </div>
 
+<!-- Toast Notification -->
+<div class="toast" id="toastBox">
+  <span id="toastMsg">🔗 Link copied!</span>
+  <button class="toast-share-btn" id="toastNativeShareBtn" style="display:none;" onclick="triggerNativeShare()">📤 Send App</button>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-04FSW6uJgAz3vfdg4x6YAchv5Zan8-yOkvlpaKxCmnnA79WigxfBmsMQXTkRRTgk-A/exec";
 
@@ -493,6 +540,7 @@
     subjectName: "",
     unitName: "",
     chapterName: "",
+    currentFileName: "",
     level: "classes",
     folders: [],
     files: []
@@ -505,6 +553,9 @@
     showWatermark: true
   };
 
+  let lastSharedPayload = null;
+  let toastTimer = null;
+
   const SUBJECT_ICONS = {
     "Maths":   { icon: "📐", bg: "#fef9c3" },
     "Science": { icon: "🔬", bg: "#fee2e2" },
@@ -515,7 +566,15 @@
 
   const CLASS_COLORS = ["#fee2e2", "#fef9c3", "#ffedd5", "#fecaca", "#fef08a"];
 
-  window.onload = () => loadCurrent();
+  window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+    state.className = params.get("class") || "";
+    state.subjectName = params.get("subject") || "";
+    state.unitName = params.get("unit") || "";
+    state.chapterName = params.get("chapter") || "";
+    const targetFile = params.get("file") || "";
+    loadCurrent(targetFile);
+  };
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -527,7 +586,6 @@
     }
   });
 
-  // Sync UI if user exits native fullscreen using device Back button or ESC
   document.addEventListener("fullscreenchange", handleNativeFullscreenExit);
   document.addEventListener("webkitfullscreenchange", handleNativeFullscreenExit);
 
@@ -546,7 +604,7 @@
     }
   }
 
-  async function loadCurrent() {
+  async function loadCurrent(autoOpenFile = "") {
     renderBreadcrumbs();
     document.getElementById("backBtn").style.display =
       (state.className || state.subjectName || state.unitName || state.chapterName) ? "inline-flex" : "none";
@@ -574,6 +632,17 @@
       state.files = data.files || [];
       document.getElementById("searchInput").value = "";
       renderItems();
+
+      // Auto-open file if opened via a Share Link
+      if (autoOpenFile) {
+        const match = state.files.find(f => f.name === autoOpenFile)
+          || state.files.find(f => f.name.toLowerCase() === autoOpenFile.toLowerCase());
+        if (match) {
+          openPreview(match.name, match.previewUrl);
+        } else {
+          showToast("⚠️ Shared file could not be found here.", false);
+        }
+      }
     } catch (err) {
       area.innerHTML = `<div class="status-box">❌ Unable to connect to the server. Please try again later.</div>`;
     }
@@ -604,6 +673,8 @@
     state.subjectName = sub;
     state.unitName = unit;
     state.chapterName = ch;
+    state.currentFileName = "";
+    updateBrowserUrl("");
     loadCurrent();
   }
 
@@ -612,6 +683,8 @@
     else if (state.unitName) state.unitName = "";
     else if (state.subjectName) state.subjectName = "";
     else if (state.className) state.className = "";
+    state.currentFileName = "";
+    updateBrowserUrl("");
     loadCurrent();
   }
 
@@ -684,7 +757,8 @@
               </div>
             </div>
             <div class="file-actions">
-              <button class="btn btn-red" onclick="openPreview('${escapeAttr(file.name)}', '${escapeAttr(file.previewUrl)}')">👁️ View Note (Read Only)</button>
+              <button class="btn btn-red btn-view" onclick="openPreview('${escapeAttr(file.name)}', '${escapeAttr(file.previewUrl)}')">👁️ View Note</button>
+              <button class="btn btn-yellow btn-share" onclick="shareFile('${escapeAttr(file.name)}')" title="Copy Share Link">🔗 Share</button>
             </div>
           </div>
         `;
@@ -692,6 +766,94 @@
     }
 
     area.innerHTML = html;
+  }
+
+  function buildShareUrl(fileName) {
+    const baseUrl = window.location.href.split("?")[0].split("#")[0];
+    const params = new URLSearchParams();
+    if (state.className) params.set("class", state.className);
+    if (state.subjectName) params.set("subject", state.subjectName);
+    if (state.unitName) params.set("unit", state.unitName);
+    if (state.chapterName) params.set("chapter", state.chapterName);
+    if (fileName) params.set("file", fileName);
+    const qs = params.toString();
+    return qs ? `${baseUrl}?${qs}` : baseUrl;
+  }
+
+  function updateBrowserUrl(fileName) {
+    try {
+      const nextUrl = buildShareUrl(fileName);
+      window.history.replaceState(null, "", nextUrl);
+    } catch (e) {}
+  }
+
+  async function shareFile(fileName) {
+    const shareUrl = buildShareUrl(fileName);
+    lastSharedPayload = {
+      title: `${fileName} - Shiksha Sathi`,
+      text: `Read "${fileName}" on Shiksha Sathi:`,
+      url: shareUrl
+    };
+
+    const copied = await copyToClipboard(shareUrl);
+    if (copied) {
+      showToast("✅ Share link copied!", Boolean(navigator.share));
+    } else {
+      window.prompt("Copy this share link:", shareUrl);
+    }
+  }
+
+  function shareCurrentFile() {
+    if (state.currentFileName) {
+      shareFile(state.currentFileName);
+    }
+  }
+
+  async function triggerNativeShare() {
+    if (navigator.share && lastSharedPayload) {
+      try {
+        await navigator.share(lastSharedPayload);
+      } catch (err) {}
+    }
+  }
+
+  async function copyToClipboard(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showToast(message, showNativeBtn = false) {
+    const box = document.getElementById("toastBox");
+    const msgEl = document.getElementById("toastMsg");
+    const btn = document.getElementById("toastNativeShareBtn");
+
+    msgEl.textContent = message;
+    btn.style.display = showNativeBtn ? "inline-block" : "none";
+    box.classList.add("show");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      box.classList.remove("show");
+    }, 4000);
   }
 
   function getFileIcon(mime, name) {
@@ -713,6 +875,8 @@
   }
 
   function openPreview(name, previewUrl) {
+    state.currentFileName = name;
+    updateBrowserUrl(name);
     document.getElementById("modalTitle").textContent = name;
     document.getElementById("previewFrame").src = previewUrl;
     document.getElementById("previewModal").classList.add("open");
@@ -752,7 +916,6 @@
       }
       viewState.usedNativeLock = locked;
 
-      // Fallback: if browser/iPhone doesn't support orientation lock and screen is portrait, rotate via CSS
       if (!locked && window.innerHeight > window.innerWidth) {
         modal.classList.add("landscape-rotated");
       }
@@ -799,9 +962,7 @@
     try {
       if (el.requestFullscreen) await el.requestFullscreen();
       else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
-    } catch (err) {
-      // CSS .fullscreen-mode already handles full viewport cleanly
-    }
+    } catch (err) {}
   }
 
   async function exitNativeFullscreen() {
@@ -821,6 +982,8 @@
 
   async function closePreview() {
     await exitFullscreenAndLandscape();
+    state.currentFileName = "";
+    updateBrowserUrl("");
     document.getElementById("previewModal").classList.remove("open");
     document.getElementById("previewFrame").src = "";
   }
@@ -829,7 +992,12 @@
     return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
   function escapeAttr(str) {
-    return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return String(str)
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 </script>
 </body>
